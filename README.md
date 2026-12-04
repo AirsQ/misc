@@ -1,2 +1,4 @@
-# obsidian_misc
-obsidian软件相关内容。
+# misc
+杂项内容。
+
+存放记录各种各样的软件，插件等内容。
