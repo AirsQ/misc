@@ -1,0 +1,89 @@
+/* 在浅色模式中淡化同一组底色。 */
+:root {
+  --index-strip-lighten: 91%;
+  --index-hover-lighten: 84%;
+  --index-hover-text: #304255;
+}
+
+html[data-user-color-scheme="dark"] {
+  --index-strip-lighten: 0%;
+  --index-hover-lighten: 0%;
+  --index-hover-text: #e6edf5;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-user-color-scheme]) {
+    --index-strip-lighten: 0%;
+    --index-hover-lighten: 0%;
+    --index-hover-text: #e6edf5;
+  }
+}
+
+#board:has(.index-card) {
+  container-type: inline-size;
+  overflow: clip;
+}
+
+.index-card {
+  --index-strip-fallback: #2b3743;
+  position: relative;
+  isolation: isolate;
+  background-color: var(--board-bg-color);
+  background-color: color-mix(in srgb, var(--index-strip-color, var(--index-strip-fallback)), white var(--index-strip-lighten));
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 6px;
+}
+
+.index-card:nth-of-type(even) {
+  --index-strip-fallback: #303a40;
+}
+
+/* 高亮的宽度跟随外层主面板，标题和日期继续留在原位。 */
+.index-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  inset-inline: calc(50% - 50cqw);
+  z-index: -1;
+  pointer-events: none;
+  background-color: #3d5268;
+  background-color: color-mix(in srgb, #3d5268, white var(--index-hover-lighten));
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .index-card:hover::before {
+    opacity: 1;
+  }
+
+  .index-card:hover :is(.index-header a, .index-excerpt, .post-metas, .post-metas a) {
+    color: var(--index-hover-text);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .index-card::before {
+    transition: opacity 160ms ease-out;
+  }
+}
+
+/* 鼠标移开后清除点击留下的高亮，保留键盘焦点和当前文章标记。 */
+#board .list-group > a.list-group-item-action:focus:not(:focus-visible, :hover, .active),
+#board .category-list .category-post-list > a.list-group-item-action[title]:focus:not(:focus-visible, :hover, .active) {
+  background-color: transparent;
+  color: var(--text-color);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  #board .list-group > a.list-group-item-action,
+  #board .category-list .category-post-list > a.list-group-item-action[title] {
+    transition: transform 180ms ease-out;
+  }
+
+  #board .list-group > a.list-group-item-action:hover,
+  #board .category-list .category-post-list > a.list-group-item-action[title]:hover {
+    z-index: 1;
+    transform: scale(1.025);
+  }
+}
